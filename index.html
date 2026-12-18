@@ -701,7 +701,7 @@ function aCourses(){
     <div class="field"><label>سطر تحت الاسم</label><input id="cSub" placeholder="شرح مبسط + مسائل محلولة"></div>
     <div style="display:flex;gap:10px">
       <div class="field" style="flex:1"><label>السعر (ج)</label><input id="cPrice" inputmode="numeric" placeholder="149"></div>
-      <div class="field" style="flex:1"><label>إيموجي الغلاف</label><input id="cEmoji" placeholder="⚡"></div>
+      <div class="field" style="flex:1"><label>رقم الفصل</label><input id="cNum" placeholder="٩"></div>
       <div class="field" style="flex:1"><label>الترتيب</label><input id="cOrder" inputmode="numeric" placeholder="3"></div>
     </div>
     <button class="btn btn-gold" onclick="addCourse()">أضف الكورس</button>
@@ -719,7 +719,7 @@ async function addCourse(){
   const id="c"+Date.now().toString(36);
   const obj={title:t,subtitle:(document.getElementById("cSub").value||"").trim(),
     price:Number(document.getElementById("cPrice").value||0),
-    emoji:(document.getElementById("cEmoji").value||"⚛️").trim(),
+    num:(document.getElementById("cNum").value||"").trim(),
     order:Number(document.getElementById("cOrder").value||(S.courses.length+1)),
     published:true,color1:"#243B7A",color2:"#111A2C",tag:"فصل كامل",lessons:{}};
   await set(ref(db,"courses/"+id),obj);
