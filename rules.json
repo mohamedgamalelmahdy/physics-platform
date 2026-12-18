@@ -1,0 +1,53 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "admins": {
+      ".read": true,
+      ".write": "auth != null && (auth.token.email === 'mohmmdghygfhhh@gmail.com' || auth.token.email === 'mecmuhmd28@gmail.com')"
+    },
+    "courses": {
+      ".read": true,
+      ".write": "auth != null && (auth.token.email === 'mohmmdghygfhhh@gmail.com' || auth.token.email === 'mecmuhmd28@gmail.com')"
+    },
+    "settings": {
+      ".read": true,
+      ".write": "auth != null && (auth.token.email === 'mohmmdghygfhhh@gmail.com' || auth.token.email === 'mecmuhmd28@gmail.com')"
+    },
+    "users": {
+      ".read": "auth != null && (auth.token.email === 'mohmmdghygfhhh@gmail.com' || auth.token.email === 'mecmuhmd28@gmail.com')",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "enrollments": {
+      ".read": "auth != null && (auth.token.email === 'mohmmdghygfhhh@gmail.com' || auth.token.email === 'mecmuhmd28@gmail.com')",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && newData.hasChildren(['code']) && root.child('codes').child(newData.child('code').val()).exists()"
+      }
+    },
+    "progress": {
+      ".read": "auth != null && (auth.token.email === 'mohmmdghygfhhh@gmail.com' || auth.token.email === 'mecmuhmd28@gmail.com')",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "codes": {
+      ".read": "auth != null",
+      "$code": {
+        ".write": "auth != null && ((auth.token.email === 'mohmmdghygfhhh@gmail.com' || auth.token.email === 'mecmuhmd28@gmail.com') || (data.exists() && data.child('used').val() === false && newData.child('used').val() === true && newData.child('usedBy').val() === auth.uid))"
+      }
+    },
+    "videos": {
+      "$cid": {
+        ".read": "auth != null && ((auth.token.email === 'mohmmdghygfhhh@gmail.com' || auth.token.email === 'mecmuhmd28@gmail.com') || root.child('enrollments').child(auth.uid).child($cid).exists())",
+        "$lid": {
+          ".write": "auth != null && (auth.token.email === 'mohmmdghygfhhh@gmail.com' || auth.token.email === 'mecmuhmd28@gmail.com')"
+        }
+      }
+    }
+  }
+}

@@ -535,12 +535,21 @@ async function redeem(cid,inpId,msgId){
 }
 window.redeem=redeem;
 
+const VCACHE={};
+async function loadVideo(cid,lid){
+  const c=S.courses.find(x=>x.id===cid); const l=c?lessonsOf(c).find(x=>x.id===lid):null;
+  if(!l) return "";
+  if(l.video) return l.video;
+  if(!S.user) return "";
+  try{ const s=await get(ref(db,`videos/${cid}/${lid}`)); return s.exists()? s.val() : ""; }catch(e){ return ""; }
+}
 function viewLesson(cid,lid){
   const c=S.courses.find(x=>x.id===cid); if(!c) return go("#/");
   const ls=lessonsOf(c); const i=ls.findIndex(x=>x.id===lid); const l=ls[i];
   if(!l) return go(`#/course/${cid}`);
   if(!l.free && !isEnrolled(cid)){ go(`#/course/${cid}`); return paywall(c,l); }
-  const vid=ytId(l.video);
+  let vid=ytId(l.video) || ytId(VCACHE[cid+"|"+l.id]||"");
+  if(!vid && S.user){ loadVideo(cid,l.id).then(v=>{ if(ytId(v)){ VCACHE[cid+"|"+l.id]=v; render(); } }); }
   const next=ls[i+1], prev=ls[i-1];
   appEl().innerHTML=`
   <div style="display:flex;align-items:center;gap:8px;margin:14px 0 10px;font-size:12px;color:var(--muted)">
