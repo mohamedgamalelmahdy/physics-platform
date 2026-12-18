@@ -301,7 +301,7 @@ const I={
  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg>',
  wa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 11.8a8.2 8.2 0 0 1-12.1 7.3L4 20.2l1.1-4a8.2 8.2 0 1 1 15.1-4.4z"/><path d="M9.4 9.2c0 3.1 2.1 5.2 5.2 5.2.6 0 1.1-.5 1.1-1.1l-.2-1-1.7-.5-.8.9c-1-.4-1.9-1.3-2.3-2.3l.9-.8-.5-1.7-1-.2c-.6 0-1.1.5-1.1 1.1z"/></svg>'
 };
-const S = { user:null, me:null, courses:[], enroll:{}, progress:{}, admin:false, ready:false, settings:{} };
+const S = { user:null, me:null, courses:[], enroll:{}, progress:{}, admin:false, ready:false, settings:{}, admins:{} };
 const esc = (s="") => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const appEl = () => document.getElementById("app");
 const money = n => Number(n||0).toLocaleString("ar-EG") + " ج";
@@ -336,7 +336,8 @@ async function loadMe(u){
     const base={name:u.displayName||(u.email||"").split("@")[0],email:u.email||"",phone:"",role:"student",createdAt:Date.now()};
     await set(ref(db,"users/"+u.uid),base); S.me={id:u.uid,...base};
   }
-  S.admin=(u.email||"").toLowerCase()===ADMIN_EMAIL || S.me.role==="admin";
+  const em=(u.email||"").toLowerCase();
+  S.admin = !!S.admins[em] || em===ADMIN_EMAIL.toLowerCase() || S.me.role==="admin";
 }
 async function loadData(){
   const cs=await get(ref(db,"courses"));
@@ -350,6 +351,8 @@ async function loadData(){
     Object.keys(pv).forEach(cid=>{ Object.keys(pv[cid]).forEach(lid=>{ S.progress[cid+"|"+lid]=pv[cid][lid]; }); });
   }
   const st=await get(ref(db,"settings/site")); S.settings=st.val()||{};
+  try{ const ad=await get(ref(db,"admins")); S.admins=ad.val()||{}; }catch(e){ S.admins={}; }
+  if(S.user){ const em=(S.user.email||"").toLowerCase(); S.admin = !!S.admins[em] || em===ADMIN_EMAIL.toLowerCase() || (S.me&&S.me.role==="admin"); }
 }
 
 function parse(){ const h=location.hash.replace(/^#/,"")||"/"; return h.split("/").filter(Boolean); }
@@ -599,7 +602,9 @@ async function doAuth(mode){
     } else {
       await signInWithEmailAndPassword(auth,email,pass);
     }
-    await boot(); go("#/me");
+    await boot();
+    const h0=location.hash||"";
+    if(h0 && h0!=="#/" && h0!=="#/login" && h0!=="#/signup") render(); else go("#/me");
   }catch(e){
     const map={"auth/invalid-email":"الإيميل مش صح","auth/email-already-in-use":"الإيميل ده معمول بيه حساب قبل كده، ادخل بيه","auth/weak-password":"الباسورد قصير، ٦ حروف على الأقل","auth/invalid-credential":"الإيميل أو الباسورد غلط","auth/wrong-password":"الباسورد غلط","auth/user-not-found":"مفيش حساب بالإيميل ده","auth/too-many-requests":"محاولات كتير، استنى شوية وجرب"};
     show(map[e.code]||("حصلت مشكلة: "+e.code));
@@ -663,7 +668,7 @@ window.doSignOut=doSignOut;
 const A={tab:"courses",cid:null};
 function viewAdmin(){
   if(!S.user){ appEl().innerHTML=`<div class="card center-card"><h2 style="margin-top:0">لوحة التحكم</h2><p style="color:var(--muted)">ادخل بحساب الإدارة.</p><button class="btn btn-gold" onclick="go('#/login')">دخول</button></div>`; return; }
-  if(!S.admin){ appEl().innerHTML=`<div class="card center-card"><h2 style="margin-top:0">مش مسموح</h2><p style="color:var(--muted)">الصفحة دي لحساب الإدارة بس. انت داخل ب ${esc(S.user.email||"")}.</p><button class="btn btn-ghost" onclick="go('#/')">ارجع للرئيسية</button></div>`; return; }
+  if(!S.admin){ appEl().innerHTML=`<div class="card center-card"><h2 style="margin-top:0">مش مسموح</h2><p style="color:var(--muted)">الصفحة دي لحساب الإدارة بس.<br>انت داخل ب ${esc(S.user.email||"")}</p><button class="btn btn-ghost" style="margin-top:10px" onclick="doSignOut()">أخرج وأدخل بحساب الإدارة</button><button class="btn btn-ghost" style="margin-top:8px" onclick="go('#/')">ارجع للرئيسية</button></div>`; return; }
   const tabs=[["courses","الكورسات"],["lessons","الدروس"],["codes","الأكواد"],["students","الطلاب"],["settings","الإعدادات"]];
   appEl().innerHTML=`<div class="sec-title">لوحة التحكم <small>${esc(S.user.email)}</small></div>
     <div class="tabs">${tabs.map(([k,t])=>`<button class="${A.tab===k?"on":""}" onclick="aTab('${k}')">${t}</button>`).join("")}</div>
