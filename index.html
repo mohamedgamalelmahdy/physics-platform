@@ -319,6 +319,14 @@ function openSheet(html){ const s=document.getElementById("sheet"); s.innerHTML=
 function closeSheet(){ document.getElementById("sheet").classList.remove("show"); document.getElementById("sheetBg").classList.remove("show"); }
 function loading(){ appEl().innerHTML='<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>'; }
 
+function isAdminEmail(em){
+  if(!em) return false;
+  if(em===ADMIN_EMAIL.toLowerCase()) return true;
+  const key=em.replace(/\./g,"_");
+  const list=S.admins||{};
+  if(list[key]===true || (typeof list[key]==="string" && list[key].toLowerCase()===em)) return true;
+  return Object.values(list).some(v=>typeof v==="string" && v.toLowerCase()===em);
+}
 function lessonsOf(c){ const l=c.lessons||{}; return Object.keys(l).map(id=>({id,...l[id]})).sort((a,b)=>(a.order||0)-(b.order||0)); }
 const isEnrolled = cid => !!S.enroll[cid];
 const isDone = (cid,lid) => !!S.progress[cid+"|"+lid];
@@ -337,7 +345,7 @@ async function loadMe(u){
     await set(ref(db,"users/"+u.uid),base); S.me={id:u.uid,...base};
   }
   const em=(u.email||"").toLowerCase();
-  S.admin = !!S.admins[em] || em===ADMIN_EMAIL.toLowerCase() || S.me.role==="admin";
+  S.admin = isAdminEmail(em);
 }
 async function loadData(){
   const cs=await get(ref(db,"courses"));
@@ -352,7 +360,7 @@ async function loadData(){
   }
   const st=await get(ref(db,"settings/site")); S.settings=st.val()||{};
   try{ const ad=await get(ref(db,"admins")); S.admins=ad.val()||{}; }catch(e){ S.admins={}; }
-  if(S.user){ const em=(S.user.email||"").toLowerCase(); S.admin = !!S.admins[em] || em===ADMIN_EMAIL.toLowerCase() || (S.me&&S.me.role==="admin"); }
+  if(S.user){ const em=(S.user.email||"").toLowerCase(); S.admin = isAdminEmail(em); }
 }
 
 function parse(){ const h=location.hash.replace(/^#/,"")||"/"; return h.split("/").filter(Boolean); }
