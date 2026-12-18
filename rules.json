@@ -24,6 +24,7 @@
     "enrollments": {
       ".read": "auth != null && (auth.token.email === 'mohmmdghygfhhh@gmail.com' || auth.token.email === 'mecmuhmd28@gmail.com')",
       "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
         "$cid": {
           ".write": "auth != null && auth.uid === $uid && newData.hasChildren(['code']) && root.child('codes').child(newData.child('code').val()).exists()"
         }
