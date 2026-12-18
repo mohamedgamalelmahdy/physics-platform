@@ -206,6 +206,41 @@ svg{display:block}
   box-shadow:0 24px 50px -20px #000;transition:.26s;pointer-events:none;max-width:88vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .divider{height:1px;background:var(--line);margin:22px 0}
+/* ---------- desktop ---------- */
+.topnav{display:none;gap:4px;align-items:center}
+.topnav a{padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;color:var(--dim);transition:.18s;cursor:pointer}
+.topnav a:hover{background:rgba(255,255,255,.06);color:#fff}
+.topnav a.on{background:var(--gold-soft);color:#F1CE8C}
+.lesson-grid{display:block}
+@media(min-width:900px){
+  .wrap{max-width:1140px;padding:0 28px 72px}
+  .topbar-in{max-width:1140px;padding:14px 28px}
+  .nav-bottom{display:none}
+  .topnav{display:flex}
+  .brand b{font-size:16px}
+  .hero{padding:44px 40px 38px;border-radius:30px;margin-top:28px}
+  .hero h1{font-size:44px;line-height:1.2}
+  .hero p{font-size:15.5px;max-width:52ch}
+  .hero .stats{gap:10px;margin-top:4px}
+  .stat{padding:11px 16px;font-size:12px}
+  .stat b{font-size:19px}
+  .grid.two{grid-template-columns:repeat(3,1fr);gap:18px}
+  .cover{height:110px}
+  .sec-title{font-size:21px;margin:40px 0 18px}
+  .center-card{margin:70px auto}
+  .lesson-grid{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:26px;align-items:start}
+  .lesson-side{position:sticky;top:86px;max-height:calc(100vh - 110px);overflow:auto;padding-inline-end:4px}
+  .lesson-side .sec-title{margin-top:0;font-size:15px}
+  .lesson-row .t b{font-size:14px}
+  .btn{font-size:15.5px}
+  .course-card:hover .cover .chap{transform:translateY(-2px)}
+  .cover .chap{transition:transform .25s}
+  .row-line{padding:14px 2px}
+}
+@media(min-width:1280px){
+  .wrap{max-width:1220px}
+  .topbar-in{max-width:1220px}
+}
 
 </style>
 </head>
@@ -216,7 +251,8 @@ svg{display:block}
     <div><b id="brandTitle">م/ محمد جمال المهدي</b><span>منصة الفيزياء — تالتة ثانوي</span></div>
   </div>
   <div class="spacer"></div>
-  <button class="icon-btn" id="userBtn" onclick="onUserBtn()">👤</button>
+  <nav class="topnav" id="topnav"></nav>
+  <button class="icon-btn" id="userBtn" onclick="onUserBtn()">دخول</button>
 </div></div>
 
 <div class="wrap" id="app">
@@ -326,9 +362,14 @@ function render(){
     <button class="nav-item ${p[0]==='me'?'on':''}" onclick="go('#/me')">${I.book}كورساتي</button>
     ${S.admin?`<button class="nav-item ${p[0]==='admin'?'on':''}" onclick="go('#/admin')">${I.gear}الإدارة</button>`:''}
     <button class="nav-item ${p[0]==='account'?'on':''}" onclick="go('#/account')">${I.user}حسابي</button>`;
+  const tn=document.getElementById("topnav");
+  if(tn) tn.innerHTML=`<a class="${p.length===0?'on':''}" onclick="go('#/')">الرئيسية</a>
+    <a class="${p[0]==='me'?'on':''}" onclick="go('#/me')">كورساتي</a>
+    ${S.admin?`<a class="${p[0]==='admin'?'on':''}" onclick="go('#/admin')">الإدارة</a>`:''}
+    <a class="${p[0]==='account'?'on':''}" onclick="go('#/account')">حسابي</a>`;
   const ub=document.getElementById("userBtn");
-  ub.textContent = S.user? "👤" : "دخول";
-  ub.style.width = S.user? "38px":"56px"; ub.style.fontSize = S.user? "16px":"12px";
+  ub.textContent = S.user? "حسابي" : "دخول";
+  ub.style.width = "auto"; ub.style.fontSize = "12.5px";
   window.scrollTo(0,0);
   requestAnimationFrame(()=>{const a=appEl(); if(a) a.classList.add('view');});
   if(p[0]==="course") return viewCourse(p[1]);
@@ -494,19 +535,25 @@ function viewLesson(cid,lid){
   <div style="display:flex;align-items:center;gap:8px;margin:14px 0 10px;font-size:12px;color:var(--muted)">
     <span onclick="go('#/course/${cid}')" style="cursor:pointer">${esc(c.title)}</span><span>›</span><span>الدرس ${i+1}</span>
   </div>
+  <div class="lesson-grid"><div class="lesson-main">
   ${vid? `<div class="player"><iframe src="https://www.youtube.com/embed/${vid}?rel=0&modestbranding=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`
        : `<div class="player" style="display:grid;place-items:center;background:linear-gradient(135deg,#141E36,#0C1220)"><div style="text-align:center;color:var(--muted);font-size:13px">🎬<br>الفيديو هيترفع قريب</div></div>`}
   <h2 style="font-size:19px;margin:16px 0 4px">${esc(l.title)}</h2>
   <div style="color:var(--muted);font-size:12.5px">${esc(l.note||"")}</div>
+  ${l.pdf?`<a class="card" href="${esc(l.pdf)}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:13px;margin-top:14px;text-decoration:none;padding:14px 16px">
+    <span class="num" style="width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--gold)">${I.book}</span>
+    <span style="flex:1;min-width:0"><b style="display:block;font-size:13.5px">مذكرة الدرس — PDF</b><small style="color:var(--mute);font-size:11px">${esc(l.pdfName||"نزّل المذكرة")}</small></span>
+    <span class="pill gold">تحميل</span></a>`:""}
   ${isEnrolled(cid)? `<button class="btn btn-ghost" style="margin-top:14px" onclick="markDone('${cid}','${l.id}')">${isDone(cid,l.id)?"خلصته":"علّمه كإنك خلصته"}</button>`:""}
   <div style="display:flex;gap:8px;margin-top:12px">
     ${prev?`<button class="btn btn-ghost" onclick="openLesson('${cid}','${prev.id}')">الدرس السابق</button>`:""}
     ${next?`<button class="btn btn-ghost" onclick="openLesson('${cid}','${next.id}')">الدرس اللي بعده</button>`:""}
   </div>
-  <div class="sec-title">باقي دروس الكورس</div>
+  </div><aside class="lesson-side"><div class="sec-title">باقي دروس الكورس</div>
   ${ls.map((x,k)=>`<div class="lesson-row ${(x.free||isEnrolled(cid))?"":"locked"} ${isDone(cid,x.id)?"done":""} ${x.id===l.id?"":""}" onclick="openLesson('${cid}','${x.id}')">
     <div class="num">${isDone(cid,x.id)?I.check:(x.free||isEnrolled(cid)?k+1:I.lock)}</div>
     <div class="t"><b>${esc(x.title)}</b><small>${x.free?"معاينة مجانية":esc(x.note||"")}</small></div></div>`).join("")}
+  </aside></div>
   <div style="height:20px"></div>`;
 }
 async function markDone(cid,lid){
